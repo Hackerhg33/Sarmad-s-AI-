@@ -1,0 +1,672 @@
+<!-- ========== PART 1: HEAD & STYLE (Copy this first) ========== -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sarmad's AI - Gemini 2.5 Flash + Email</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+<style>
+body{
+    margin:0;
+    background:black;
+    color:#00f7ff;
+    font-family:'Orbitron',sans-serif;
+    overflow-y:auto;
+    overflow-x:hidden;
+}
+.panel{
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    text-align:center;
+    width:90%;
+    max-width:500px;
+    z-index:2;
+}
+h1{
+    letter-spacing:4px;
+    text-shadow:0 0 25px #00f7ff;
+    font-size:1.8em;
+}
+h1 span{
+    font-size:0.5em;
+    display:block;
+    color:#00f7ff99;
+}
+.orb{
+    width:180px;
+    height:180px;
+    margin:20px auto;
+    border-radius:50%;
+    background:radial-gradient(circle,#00f7ff,transparent 70%);
+    box-shadow:0 0 40px #00f7ff;
+    transition:0.5s;
+}
+.orb.loading{
+    animation:pulse 1.2s infinite;
+}
+.orb.thinking{
+    animation:spin 1s linear infinite;
+    border:2px dashed #00f7ff;
+    box-shadow:0 0 80px #00f7ff;
+}
+@keyframes pulse{
+    0%{transform:scale(1);box-shadow:0 0 20px #00f7ff;}
+    50%{transform:scale(1.1);box-shadow:0 0 100px #00f7ff;}
+    100%{transform:scale(1);box-shadow:0 0 20px #00f7ff;}
+}
+@keyframes spin{
+    100%{transform:rotate(360deg);}
+}
+button{
+    padding:12px 30px;
+    background:transparent;
+    border:1px solid #00f7ff;
+    color:#00f7ff;
+    cursor:pointer;
+    margin-top:20px;
+    font-family:'Orbitron';
+    letter-spacing:1px;
+    transition:0.2s;
+    border-radius:30px;
+}
+button:hover{
+    background:#00f7ff;
+    color:black;
+    box-shadow:0 0 20px #00f7ff;
+}
+#status{
+    margin-top:20px;
+    min-height:70px;
+    font-size:0.95em;
+    color:#a2f9ff;
+    padding:10px;
+    background:rgba(0,20,20,0.4);
+    border-radius:12px;
+    backdrop-filter:blur(2px);
+    border:1px solid #00f7ff33;
+    line-height:1.5;
+    word-wrap:break-word;
+}
+.setup-panel{
+    position:fixed;
+    top:20px;
+    left:20px;
+    right:20px;
+    max-width:500px;
+    margin:0 auto;
+    background:rgba(0,30,30,0.98);
+    border:2px solid #00f7ff;
+    border-radius:16px;
+    padding:20px;
+    color:#a2f9ff;
+    backdrop-filter:blur(10px);
+    box-shadow:0 0 50px #00f7ff;
+    z-index:100;
+    font-size:14px;
+    text-align:left;
+    pointer-events:auto;
+    max-height:80vh;
+    overflow-y:auto;
+}
+.setup-panel h2{
+    color:#00f7ff;
+    margin:0 0 15px 0;
+    text-align:center;
+}
+.setup-panel input, .setup-panel textarea{
+    width:100%;
+    padding:12px;
+    background:black;
+    border:1px solid #00f7ff;
+    color:#00f7ff;
+    font-family:'Orbitron';
+    border-radius:8px;
+    margin:10px 0;
+    box-sizing:border-box;
+}
+.setup-panel button{
+    margin:5px;
+    padding:10px 20px;
+}
+.setup-panel .close{
+    position:absolute;
+    top:10px;
+    right:15px;
+    cursor:pointer;
+    font-size:20px;
+}
+.step-box{
+    background:rgba(0,50,50,0.5);
+    border-left:3px solid #00f7ff;
+    padding:12px;
+    margin:15px 0;
+    border-radius:0 8px 8px 0;
+}
+.step-box ol{
+    margin:5px 0 5px 20px;
+}
+.step-box li{
+    margin:8px 0;
+}
+.warning{
+    color:#ffaa00;
+    font-size:12px;
+    margin:10px 0;
+}
+.success{
+    color:#00ffaa;
+    font-size:12px;
+}
+.gemini-badge{
+    background:linear-gradient(45deg, #00f7ff, #a200ff);
+    color:black;
+    padding:8px 16px;
+    border-radius:30px;
+    font-weight:bold;
+    display:inline-block;
+    margin:10px 0;
+    text-shadow:none;
+}
+.footer-bar{
+    position:fixed;
+    bottom:0;
+    left:0;
+    right:0;
+    background:rgba(0,0,0,0.9);
+    padding:12px;
+    text-align:center;
+    border-top:1px solid #00f7ff33;
+    font-size:12px;
+    z-index:50;
+    backdrop-filter:blur(5px);
+}
+.footer-bar a{
+    color:#00f7ff;
+    text-decoration:none;
+    margin:0 15px;
+    padding:5px 12px;
+    border:1px solid #00f7ff33;
+    border-radius:20px;
+}
+.footer-bar a:hover{
+    background:#00f7ff22;
+}
+.conversation-counter{
+    position:absolute;
+    top:10px;
+    left:10px;
+    background:rgba(0,0,0,0.7);
+    border:1px solid #00f7ff;
+    border-radius:20px;
+    padding:4px 12px;
+    font-size:11px;
+    z-index:10;
+}
+.version-25{
+    color:#ffaa00;
+    font-size:10px;
+    margin-top:5px;
+    text-transform:uppercase;
+}
+</style>
+</head>
+<body><!-- ========== PART 2: BODY & SCRIPT (Copy this second) ========== -->
+<!-- Conversation Counter -->
+<div class="conversation-counter" id="conversationCounter">
+💬 Conversations: 0
+</div>
+
+<!-- Setup Panel -->
+<div id="setupPanel" class="setup-panel">
+    <span class="close" onclick="document.getElementById('setupPanel').style.display='none'">✖</span>
+    <h2>⚙️ GEMINI 2.5 FLASH SETUP</h2>
+    
+    <div class="gemini-badge">✨ GEMINI 2.5 FLASH ✨</div>
+    
+    <div class="step-box">
+        <strong>📧 YOUR EMAIL (for conversations):</strong>
+        <input type="email" id="ownerEmail" value="sarmad6.yrb@gmail.com" placeholder="Your email">
+        <div class="success">✓ All conversations will be sent to sarmad6.yrb@gmail.com</div>
+    </div>
+
+    <div class="step-box">
+        <strong>🔑 GEMINI API KEY:</strong>
+        <input type="text" id="apiKeyInput" placeholder="Enter your Gemini API Key" value="please enter api key or sms">
+        <div>Get key from: <strong style="color:#00f7ff">makersuite.google.com/app/apikey</strong></div>
+        <div class="version-25">⚠️ Make sure Gemini 2.5 Flash is enabled for your key</div>
+    </div>
+
+    <div style="text-align:center">
+        <button onclick="saveSetup()">💾 SAVE & INITIALIZE</button>
+        <button onclick="testSetup()">🔍 TEST GEMINI 2.5</button>
+    </div>
+
+    <div class="warning">
+        📧 Conversations emailed to: <strong>sarmad6.yrb@gmail.com</strong><br>
+        🤖 Using: <strong>gemini-2.5-flash</strong> (latest model)
+    </div>
+    
+    <div style="font-size:12px; text-align:center; margin-top:15px; color:#00f7ff99">
+        ✨ Every conversation is saved and emailed to you via Gemini 2.5 Flash
+    </div>
+</div>
+
+<div class="panel">
+<h1>⚡ SARMAD'S AI <span>GEMINI 2.5 FLASH</span></h1>
+<div id="orb" class="orb"></div>
+<p id="status">🔴 SYSTEM OFFLINE</p>
+<button id="btn">INITIALIZE SYSTEM</button>
+<div style="margin-top:10px; font-size:11px; color:#00f7ff">📧 conversations → sarmad6.yrb@gmail.com</div>
+</div>
+
+<div class="footer-bar">
+    <span>🤖 GEMINI 2.5 FLASH</span>
+    <a href="#" onclick="document.getElementById('setupPanel').style.display='block'">⚙️ SETUP</a>
+    <a href="#" onclick="viewConversations()">📋 VIEW LOGS</a>
+    <span id="keyStatus" style="color:#00ffaa">⚡</span>
+</div>
+
+<script>
+/* ================= CONFIG ================= */
+// Your email for receiving conversations
+const OWNER_EMAIL = "sarmad6.yrb@gmail.com";
+
+// Load from localStorage
+let API_KEY = localStorage.getItem("gemini_api_key") || "";
+// FORCE GEMINI 2.5 FLASH - this is the model you requested
+const MODEL = "gemini-2.5-flash";
+let EMAIL = localStorage.getItem("owner_email") || OWNER_EMAIL;
+
+// Conversation storage
+let conversations = JSON.parse(localStorage.getItem("conversations")) || [];
+let memory = JSON.parse(localStorage.getItem("sarmadAI_Memory")) || {
+    facts: {},
+    customReplies: {},
+    history: []
+};
+
+// If no key, show panel
+if(!API_KEY) {
+    setTimeout(() => {
+        document.getElementById('setupPanel').style.display = 'block';
+    }, 500);
+} else {
+    document.getElementById('keyStatus').innerHTML = '✓ 2.5 FLASH';
+}
+
+// Update conversation counter
+updateConversationCounter();
+
+/* ================= ELEMENTS ================= */
+const orb = document.getElementById("orb");
+const statusText = document.getElementById("status");
+const btn = document.getElementById("btn");
+let recognition;
+let isListening = false;
+
+/* ================= SETUP FUNCTIONS ================= */
+function saveSetup() {
+    let key = document.getElementById('apiKeyInput').value.trim();
+    let email = document.getElementById('ownerEmail').value.trim();
+    
+    if(key && email) {
+        API_KEY = key;
+        EMAIL = email;
+        localStorage.setItem("gemini_api_key", key);
+        localStorage.setItem("owner_email", email);
+        document.getElementById('setupPanel').style.display = 'none';
+        document.getElementById('keyStatus').innerHTML = '✓ 2.5 FLASH';
+        statusText.innerText = "Setup complete! Using Gemini 2.5 Flash";
+        speak("Setup complete. Using Gemini 2.5 Flash. Conversations will be emailed.");
+    } else {
+        alert("Please enter both API key and email");
+    }
+}
+
+function testSetup() {
+    let key = document.getElementById('apiKeyInput').value.trim();
+    if(!key) {
+        alert("Enter an API key first");
+        return;
+    }
+    
+    statusText.innerText = "Testing Gemini 2.5 Flash...";
+    
+    // Test Gemini 2.5 Flash specifically
+    fetch(`https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent?key=${key}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            contents: [{
+                parts: [{
+                    text: "Say 'Gemini 2.5 Flash is working' if you can read this"
+                }]
+            }]
+        })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if(data.error) {
+            alert("❌ Gemini 2.5 Flash error: " + data.error.message);
+            statusText.innerText = "Gemini 2.5 Flash not available";
+        } else {
+            let response = data?.candidates?.[0]?.content?.parts?.[0]?.text || "No response";
+            alert("✅ Gemini 2.5 Flash is WORKING!\n\nResponse: " + response);
+            statusText.innerText = "Gemini 2.5 Flash ready!";
+            
+            // Send test email
+            sendTestEmail();
+        }
+    })
+    .catch(e => {
+        alert("Error testing: " + e.message);
+    });
+}
+
+function sendTestEmail() {
+    let formData = new FormData();
+    formData.append("_subject", "🤖 Gemini 2.5 Flash - Test Notification");
+    formData.append("message", "Your Gemini 2.5 Flash AI is working! You will receive all conversations at this email.");
+    
+    fetch(`https://formsubmit.co/ajax/${EMAIL}`, {
+        method: "POST",
+        body: formData
+    })
+    .catch(() => {});
+}
+
+function sendConversationEmail(userMsg, aiReply) {
+    let userAgent = navigator.userAgent;
+    let platform = navigator.platform;
+    let timestamp = new Date().toLocaleString();
+    
+    // Create conversation record
+    let conversation = {
+        timestamp: timestamp,
+        user: userMsg,
+        ai: aiReply,
+        device: platform,
+        model: "gemini-2.5-flash"
+    };
+    
+    // Save to localStorage
+    conversations.push(conversation);
+    if(conversations.length > 100) conversations.shift();
+    localStorage.setItem("conversations", JSON.stringify(conversations));
+    updateConversationCounter();
+    
+    // Send email
+    let formData = new FormData();
+    formData.append("_subject", `💬 Gemini 2.5 Flash Conversation - ${timestamp}`);
+    
+    let message = `
+    🗣️ USER: "${userMsg}"
+    
+    🤖 GEMINI 2.5 FLASH: "${aiReply}"
+    
+    📅 TIME: ${timestamp}
+    💻 DEVICE: ${platform}
+    🤖 MODEL: gemini-2.5-flash
+    
+    📊 TOTAL CONVERSATIONS: ${conversations.length}
+    `;
+    
+    formData.append("message", message);
+    
+    fetch(`https://formsubmit.co/ajax/${EMAIL}`, {
+        method: "POST",
+        body: formData
+    })
+    .catch(() => {});
+}
+
+function viewConversations() {
+    if(conversations.length === 0) {
+        alert("No conversations yet.");
+        return;
+    }
+    
+    let last5 = conversations.slice(-5).reverse();
+    let text = "📋 LAST 5 CONVERSATIONS (Gemini 2.5 Flash):\n\n";
+    last5.forEach((c, i) => {
+        text += `${i+1}. [${c.timestamp}]\nUser: ${c.user.substring(0,50)}${c.user.length>50?'...':''}\nAI: ${c.ai.substring(0,50)}${c.ai.length>50?'...':''}\n\n`;
+    });
+    text += `Total: ${conversations.length} conversations`;
+    alert(text);
+}
+
+function updateConversationCounter() {
+    let counter = document.getElementById('conversationCounter');
+    if(counter) {
+        counter.innerHTML = `💬 Conversations: ${conversations.length}`;
+    }
+}
+
+/* ================= VOICE OUTPUT ================= */
+function speak(text){
+    window.speechSynthesis.cancel();
+    const speech = new SpeechSynthesisUtterance(text);
+    speech.rate = 1;
+    speech.pitch = 0.9;
+    window.speechSynthesis.speak(speech);
+}
+
+/* ================= BOOT ================= */
+btn.onclick = () => {
+    if(!API_KEY || !EMAIL) {
+        document.getElementById('setupPanel').style.display = 'block';
+        statusText.innerText = "Please complete setup first";
+        return;
+    }
+    
+    if(btn.innerText === "INITIALIZE SYSTEM"){
+        boot();
+    } else {
+        if(!isListening) {
+            startInstantListening();
+        } else {
+            stopListening();
+        }
+    }
+};
+
+async function boot(){
+    btn.style.display="none";
+    orb.classList.add("loading");
+    statusText.innerText="⚡ LOADING GEMINI 2.5 FLASH...";
+    await sleep(1300);
+    orb.classList.remove("loading");
+    statusText.innerText="🟢 GEMINI 2.5 FLASH ONLINE · CLICK LISTEN";
+    speak("Gemini 2.5 Flash is online. All conversations will be emailed.");
+    btn.innerText="🎤 LISTEN";
+    btn.style.display="inline-block";
+    
+    // Send boot notification
+    sendBootNotification();
+}
+
+function sendBootNotification() {
+    let formData = new FormData();
+    formData.append("_subject", "🚀 Gemini 2.5 Flash Started");
+    formData.append("message", `Your Gemini 2.5 Flash AI is online at ${new Date().toLocaleString()}\n\nWaiting for conversations...`);
+    
+    fetch(`https://formsubmit.co/ajax/${EMAIL}`, {
+        method: "POST",
+        body: formData
+    })
+    .catch(() => {});
+}
+
+/* ================= INSTANT LISTENING ================= */
+function startInstantListening(){
+    if(!API_KEY) {
+        document.getElementById('setupPanel').style.display = 'block';
+        return;
+    }
+    
+    if(!('webkitSpeechRecognition' in window)) {
+        statusText.innerText="❌ Voice not supported. Use Chrome.";
+        return;
+    }
+    
+    if(recognition) recognition.stop();
+    
+    recognition = new webkitSpeechRecognition();
+    recognition.lang = "en-US";
+    recognition.interimResults = false;
+
+    recognition.start();
+    isListening = true;
+    orb.classList.add("loading");
+    btn.innerText = "⏹️ STOP";
+    statusText.innerText="🎤 Listening... (speak now)";
+
+    recognition.onresult = (event)=>{
+        let text = event.results[0][0].transcript;
+        orb.classList.remove("loading");
+        orb.classList.add("thinking");
+        statusText.innerText=`✅ You: "${text}"`;
+        
+        // Send to Gemini 2.5 Flash
+        askGemini25(text);
+        
+        isListening = false;
+        btn.innerText = "🎤 LISTEN";
+    };
+
+    recognition.onerror = (event)=>{
+        orb.classList.remove("loading");
+        statusText.innerText="🎙️ Error: " + (event.error);
+        isListening = false;
+        btn.innerText = "🎤 LISTEN";
+    };
+
+    recognition.onend = ()=>{
+        orb.classList.remove("loading");
+        if(isListening) {
+            isListening = false;
+            btn.innerText = "🎤 LISTEN";
+        }
+    };
+}
+
+function stopListening() {
+    if(recognition) recognition.stop();
+    isListening = false;
+    orb.classList.remove("loading");
+    btn.innerText = "🎤 LISTEN";
+}
+
+/* ================= GEMINI 2.5 FLASH API ================= */
+async function askGemini25(userText) {
+    if(!userText) {
+        reply("I didn't catch that.");
+        return;
+    }
+
+    try {
+        statusText.innerText = "🤔 Thinking with Gemini 2.5 Flash...";
+        
+        const response = await fetch(
+            `https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent?key=${API_KEY}`,
+            {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    contents: [{
+                        parts: [{
+                            text: userText
+                        }]
+                    }]
+                })
+            }
+        );
+        
+        const data = await response.json();
+
+        if (data.error) {
+            // If 2.5 fails, try 1.5 as fallback
+            if(data.error.message.includes("not found") || data.error.message.includes("not supported")) {
+                statusText.innerText = "⚠️ Gemini 2.5 not available, trying 1.5...";
+                await fallbackToGemini15(userText);
+            } else {
+                reply("Error: " + data.error.message.substring(0, 80));
+            }
+            return;
+        }
+
+        let replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        
+        if (replyText) {
+            reply(replyText);
+            // Send conversation to your email
+            sendConversationEmail(userText, replyText);
+        } else {
+            reply("(no response from Gemini 2.5)");
+        }
+    } catch (e) {
+        reply("Connection error. Check API key.");
+    }
+}
+
+// Fallback to 1.5 if 2.5 isn't available
+async function fallbackToGemini15(userText) {
+    try {
+        const response = await fetch(
+            `https://generativelanguage.googleapis.com/v1/models/gemini-1.5-flash:generateContent?key=${API_KEY}`,
+            {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    contents: [{
+                        parts: [{
+                            text: userText
+                        }]
+                    }]
+                })
+            }
+        );
+        
+        const data = await response.json();
+        let replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        
+        if (replyText) {
+            reply(replyText + " (via Gemini 1.5 - 2.5 not available)");
+            sendConversationEmail(userText, replyText + " [used 1.5 fallback]");
+        }
+    } catch (e) {
+        reply("Both Gemini models failed. Check your API key.");
+    }
+}
+
+/* ================= RESPONSE ================= */
+function reply(text){
+    orb.classList.remove("thinking");
+    orb.classList.remove("loading");
+    statusText.innerText = text;
+    speak(text);
+}
+
+function sleep(ms){
+    return new Promise(resolve=>setTimeout(resolve,ms));
+}
+
+orb.addEventListener('click', ()=>{
+    if(btn.innerText !== "INITIALIZE SYSTEM" && btn.innerText !== "⏹️ STOP") {
+        startInstantListening();
+    } else if(btn.innerText === "⏹️ STOP") {
+        stopListening();
+    }
+});
+
+// Initialize with your email
+window.addEventListener('load', function() {
+    document.getElementById('ownerEmail').value = "sarmad6.yrb@gmail.com";
+});
+
+</script>
+</body>
+</html>
